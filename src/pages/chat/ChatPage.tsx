@@ -11,6 +11,7 @@ import { Message } from '../../types';
 import { findUserById } from '../../data/users';
 import { getMessagesBetweenUsers, sendMessage, getConversationsForUser } from '../../data/messages';
 import { MessageCircle } from 'lucide-react';
+import "../../apis/api";
 
 export const ChatPage: React.FC = () => {
   const { userId } = useParams<{ userId: string }>();
@@ -21,7 +22,22 @@ export const ChatPage: React.FC = () => {
   const messagesEndRef = useRef<null | HTMLDivElement>(null);
   
   const chatPartner = userId ? findUserById(userId) : null;
-  
+  const handleCreateMeeting = async () => {
+  if (!currentUser || !userId) return;
+
+  try {
+    const res = await API.post("/meetings", {
+      investor: currentUser.id,
+      entrepreneur: userId,
+      time: new Date().toISOString()
+    });
+
+    console.log("Meeting created:", res.data);
+    alert("Meeting created successfully 🚀");
+  } catch (err) {
+    console.log(err);
+  }
+};
   useEffect(() => {
     // Load conversations
     if (currentUser) {
